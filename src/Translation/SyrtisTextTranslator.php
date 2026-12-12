@@ -14,10 +14,11 @@ use Wexample\SymfonyTranslations\Interface\TextTranslatorInterface;
  * texts per request. The scenario receives, stamped `translate`:
  *
  * - a `LANG_CONFIG` message of the content type `language/pair`,
- *   `{"source": {"code": "fr", "name": "French"}, "target": {"code": "en_GB",
- *   "name": "English (United Kingdom)"}}`: each language's Symfony locale
- *   identifier as it is, and its English name from the ICU data — what a
- *   prompt says to the model, with no table of languages to keep there;
+ *   `{"source": {"code": "fr", "name": "French"}, "target": {"code": "en-GB",
+ *   "name": "English (United Kingdom)"}}`: each language's tag as the norm
+ *   writes it (BCP 47, its parts joined by hyphens: Symfony's `en_GB` is
+ *   `en-GB`), and its English name from the ICU data — what a prompt says to
+ *   the model, with no table of languages to keep there;
  * - a `content/json` message holding the batch, a JSON object of texts by key.
  *
  * It answers with a conversation message or a `content/json` one, holding a JSON object of the
@@ -263,12 +264,14 @@ class SyrtisTextTranslator implements TextTranslatorInterface
     }
 
     /**
-     * A language of the pair: its Symfony locale identifier, and its name in English.
+     * A language of the pair: its BCP 47 tag — a Symfony locale's parts
+     * joined by hyphens rather than underscores, `pt_BR` as `pt-BR` —, and
+     * its name in English.
      *
      * @return array{code: string, name: string}
      */
     private static function languageOf(string $locale): array
     {
-        return ['code' => $locale, 'name' => \Locale::getDisplayName($locale, 'en')];
+        return ['code' => str_replace('_', '-', $locale), 'name' => \Locale::getDisplayName($locale, 'en')];
     }
 }
