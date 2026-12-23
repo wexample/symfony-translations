@@ -3,11 +3,14 @@
 namespace Wexample\SymfonyTranslations\Class;
 
 use Wexample\SymfonyTranslations\Service\ContentTranslationService;
+use Wexample\SymfonyTranslations\Service\SlugTranslationService;
 
 /**
  * An entity as a template reads it, its #[Translatable] fields in the current
  * language: `translated(article).title` is the translated title, and anything
  * else — `id`, `dateCreated`, `author.name` — is read from the entity itself.
+ * The slug of a #[TranslatableSlug] entity is its slug in that language:
+ * `path('article_show', { slug: translated(article).slug })`.
  *
  * A read-only view: the entity it wraps is never changed, so nothing written
  * from a template can reach the database.
@@ -21,6 +24,7 @@ class TranslatedEntity
         private readonly object $entity,
         private readonly ContentTranslationService $contentTranslationService,
         private readonly ?string $locale = null,
+        private readonly ?SlugTranslationService $slugTranslationService = null,
     ) {
     }
 
@@ -31,13 +35,18 @@ class TranslatedEntity
 
     public function __isset(string $name): bool
     {
-        return $this->isTranslated($name)
+        return $this->isSlug($name)
+            || $this->isTranslated($name)
             || property_exists($this->entity, $name)
             || null !== $this->findGetter($name);
     }
 
     public function __get(string $name): mixed
     {
+        if ($this->isSlug($name)) {
+            return $this->slugTranslationService->translateSlug($this->entity, $this->locale);
+        }
+
         if ($this->isTranslated($name)) {
             return $this->getTranslations()[$name];
         }
@@ -56,11 +65,18 @@ class TranslatedEntity
         string $method,
         array $arguments
     ): mixed {
-        if (preg_match('/^(get|is|has)(.+)$/', $method, $matches) && $this->isTranslated(lcfirst($matches[2]))) {
-            return $this->getTranslations()[lcfirst($matches[2])];
+        if (preg_match('/^(get|is|has)(.+)$/', $method, $matches)
+            && ($this->isSlug(lcfirst($matches[2])) || $this->isTranslated(lcfirst($matches[2])))) {
+            return $this->__get(lcfirst($matches[2]));
         }
 
         return $this->entity->$method(...$arguments);
+    }
+
+    private function isSlug(string $name): bool
+    {
+        return null !== $this->slugTranslationService
+            && $name === $this->slugTranslationService->getSlugAttribute($this->entity::class)?->field;
     }
 
     private function isTranslated(string $name): bool

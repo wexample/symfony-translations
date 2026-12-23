@@ -90,6 +90,14 @@ class ContentTranslationServiceTest extends TestCase
         $this->assertSame(['title' => 'KO(Hello)'], $this->createService()->translateEntity($article, 'ko'));
     }
 
+    public function testAClassNamesTheFieldsItHoldsFromElsewhere(): void
+    {
+        $this->assertSame(
+            ['title', 'body', 'summary'],
+            $this->createService()->getTranslatableFields(ContentTranslationServiceTestNamedFields::class)
+        );
+    }
+
     private function createService(string $class = ContentTranslationServiceTestArticle::class): ContentTranslationService
     {
         $metadata = $this->createStub(ClassMetadata::class);
@@ -159,4 +167,18 @@ class ContentTranslationServiceTestDraft implements TranslationReadinessInterfac
     {
         return $this->ready;
     }
+}
+
+abstract class ContentTranslationServiceTestWriting
+{
+    public string $title = '';
+
+    public string $body = '';
+}
+
+#[Translatable(fields: ['title', 'body'])]
+class ContentTranslationServiceTestNamedFields extends ContentTranslationServiceTestWriting
+{
+    #[Translatable]
+    public string $summary = '';
 }

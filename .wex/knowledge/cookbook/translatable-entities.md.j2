@@ -23,11 +23,20 @@ class Article extends AbstractEntity
 }
 ```
 
-Nothing else is asked of the entity: no interface, no column, no relation. An identifier such as a slug stays out of it. The table itself comes with the bundle's own mapping — generate and run a migration once:
+Nothing else is asked of the entity: no interface, no column, no relation. A slug is not marked: it has a way of its own (below). The table itself comes with the bundle's own mapping — generate and run a migration once:
 
 ```bash
 php bin/console doctrine:migrations:diff
 php bin/console doctrine:migrations:migrate
+```
+
+A field the entity holds from a parent or a trait of another package — which it cannot mark where it is declared — is named on the class:
+
+```php
+#[Translatable(fields: ['title', 'body'])]
+class Article extends AbstractWritingEntity
+{
+}
 ```
 
 ### Read them
@@ -89,3 +98,35 @@ $contentTranslationService->setManualTranslation($article, 'title', 'fr', 'Bienv
 ```
 
 A row written by hand has no engine: neither a change of source nor `--force` replaces it.
+
+### A slug per language
+
+An address reads best in the reader's language: `/de/articles/steuern-oder-erleiden` rather than the French slug. Name the slug and the field it is made from on the class:
+
+```php
+use Wexample\SymfonyTranslations\Attribute\TranslatableSlug;
+
+#[Translatable(fields: ['title'])]
+#[TranslatableSlug(field: 'slug', from: 'title')]
+class Article extends AbstractEntity
+{
+}
+```
+
+In a language, the slug is made from the translated title the first time it is asked for, free among the slugs of its kind in that language, stored with the translations — and kept: a title translated again does not move an address already shared. Until the title is translated — a draft not ready, an engine failing, a title that reads the same —, the entity's own slug serves and nothing is stored. A slug written by hand (`setManualTranslation($article, 'slug', 'de', …)`) is kept the same.
+
+In a template, `translated(article).slug` is the slug in the current language:
+
+{% raw %}```twig
+<a href="{{ path('article_show', { slug: translated(article).slug }) }}">…</a>
+```{% endraw %}
+
+A page finds its entity through `SlugTranslationService::findBySlug()`: by its slug in the language of the request, then by its own slug, then by its slug in any other language — an address written before the title was translated, or in another language, still leads somewhere. The page sends it on to its slug in that language when they differ:
+
+```php
+$article = $slugTranslationService->findBySlug(Article::class, $slug);
+
+if (null !== $article && $slug !== $canonical = $slugTranslationService->translateSlug($article)) {
+    return $this->redirectToRoute('article_show', ['slug' => $canonical], 301);
+}
+```

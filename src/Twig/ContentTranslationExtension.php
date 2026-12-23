@@ -6,11 +6,13 @@ use Twig\TwigFunction;
 use Wexample\SymfonyHelpers\Twig\AbstractExtension;
 use Wexample\SymfonyTranslations\Class\TranslatedEntity;
 use Wexample\SymfonyTranslations\Service\ContentTranslationService;
+use Wexample\SymfonyTranslations\Service\SlugTranslationService;
 
 class ContentTranslationExtension extends AbstractExtension
 {
     public function __construct(
         private readonly ContentTranslationService $contentTranslationService,
+        private readonly SlugTranslationService $slugTranslationService,
     ) {
     }
 
@@ -28,8 +30,9 @@ class ContentTranslationExtension extends AbstractExtension
     }
 
     /**
-     * The entity with its #[Translatable] fields in the current language, or in
-     * the one given. A list is wrapped item by item.
+     * The entity with its #[Translatable] fields — and its #[TranslatableSlug] —
+     * in the current language, or in the one given. A list is wrapped item by
+     * item.
      *
      * @param object|iterable<object> $entity
      * @return TranslatedEntity|TranslatedEntity[]
@@ -48,6 +51,6 @@ class ContentTranslationExtension extends AbstractExtension
             return $translated;
         }
 
-        return new TranslatedEntity($entity, $this->contentTranslationService, $locale);
+        return new TranslatedEntity($entity, $this->contentTranslationService, $locale, $this->slugTranslationService);
     }
 }

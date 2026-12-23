@@ -85,6 +85,42 @@ class ContentTranslationRepository extends AbstractRepository
         }
     }
 
+    /**
+     * The entity holding a value of a field — a slug —, in one language or,
+     * without one, in any: its identifier, or null.
+     */
+    public function findEntityIdByValue(
+        string $entityClass,
+        string $field,
+        string $value,
+        ?string $locale = null
+    ): ?string {
+        $id = $this->getEntityManager()->getConnection()->fetchOne(
+            'SELECT entity_id FROM '.$this->getTableName()
+            .' WHERE entity_class = ? AND field = ? AND value = ?'.(null === $locale ? '' : ' AND locale = ?')
+            .' ORDER BY updated_at DESC',
+            array_values(array_filter([$entityClass, $field, $value, $locale], static fn (?string $parameter): bool => null !== $parameter))
+        );
+
+        return false === $id ? null : (string) $id;
+    }
+
+    /**
+     * @return list<string> The values of a field in one language that open on $base
+     */
+    public function findValuesStartingWith(
+        string $entityClass,
+        string $field,
+        string $locale,
+        string $base
+    ): array {
+        return $this->getEntityManager()->getConnection()->fetchFirstColumn(
+            'SELECT value FROM '.$this->getTableName()
+            .' WHERE entity_class = ? AND field = ? AND locale = ? AND value LIKE ?',
+            [$entityClass, $field, $locale, addcslashes($base, '%_\\').'%']
+        );
+    }
+
     private function getTableName(): string
     {
         return $this->getClassMetadata()->getTableName();

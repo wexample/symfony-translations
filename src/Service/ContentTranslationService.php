@@ -56,7 +56,7 @@ class ContentTranslationService implements ResetInterface
     }
 
     /**
-     * @return string[] The #[Translatable] properties of the class and its parents
+     * @return string[] The #[Translatable] properties of the class and its parents, and the fields they name
      */
     public function getTranslatableFields(string $className): array
     {
@@ -68,6 +68,12 @@ class ContentTranslationService implements ResetInterface
         $reflection = new \ReflectionClass($className);
 
         do {
+            foreach ($reflection->getAttributes(Translatable::class) as $attribute) {
+                foreach ($attribute->newInstance()->fields as $field) {
+                    $fields[$field] = $field;
+                }
+            }
+
             foreach ($reflection->getProperties() as $property) {
                 if (! empty($property->getAttributes(Translatable::class))) {
                     $fields[$property->getName()] = $property->getName();
@@ -290,6 +296,14 @@ class ContentTranslationService implements ResetInterface
     {
         // Resolves a Doctrine proxy to the class it stands for.
         return $this->entityManager->getClassMetadata($entity::class);
+    }
+
+    /**
+     * How the content_translation table names an entity: its identifier, as text.
+     */
+    public function getEntityId(object $entity): string
+    {
+        return $this->buildEntityId($this->getMetadata($entity), $entity);
     }
 
     private function buildEntityId(
