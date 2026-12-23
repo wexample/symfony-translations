@@ -18,6 +18,11 @@ class Configuration implements ConfigurationInterface
         '^/api(/|$)',
         '^/js/routing',
         '^/favicon\.ico$',
+        // The other icons symfony-seo draws, and the manifest naming them:
+        // asked by browsers and phones at the site's root, whatever the page.
+        '^/apple-touch-icon\.png$',
+        '^/icon-(\d+|\{size\})\.png$',
+        '^/manifest\.webmanifest$',
         '^/robots\.txt$',
         // The sitemap, and its files when it is split (symfony-seo): read on the
         // route's path (`/sitemap-{file}.xml`) as on the request's (`/sitemap-2.xml`).
