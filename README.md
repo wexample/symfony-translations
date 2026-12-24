@@ -1,6 +1,6 @@
 # symfony_translations
 
-Version: 25.0.0
+Version: 26.0.0
 
 A translations service overrides to support translations files includes and multiple domains in Symfony translations
 
