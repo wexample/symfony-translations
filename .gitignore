@@ -49,3 +49,4 @@ coverage*.lcov
 /out/
 /coverage/
 /node_modules
+/tests/Fixtures/App/config/reference.php
