@@ -126,11 +126,15 @@ class TranslateContentCommand extends AbstractTranslationCommand
 
                     if (0 === ++$count % $batchSize) {
                         $this->entityManager->clear();
+                        // What the service read for these entities goes with
+                        // them: kept, it would grow with the whole table.
+                        $this->contentTranslationService->reset();
                     }
                 }
 
                 $progress->finish();
                 $this->entityManager->clear();
+                $this->contentTranslationService->reset();
                 $io->newLine(2);
                 $io->writeln(sprintf(' %d entities, fields: %s', $count, implode(', ', $this->contentTranslationService->getTranslatableFields($class))));
             }
