@@ -2,6 +2,7 @@
 
 namespace Wexample\SymfonyTranslations\Service;
 
+use Symfony\Component\Yaml\Exception\ParseException;
 use Symfony\Component\Yaml\Yaml;
 
 /**
@@ -52,6 +53,26 @@ class LocaleConfigService
             $content = preg_replace('/^(    default_locale:.*)$/m', "$1\n".$line, $content, 1);
         } else {
             $content = preg_replace('/^framework:\s*$/m', "framework:\n".$line, $content, 1);
+        }
+
+        // Read again before it is written: the lines above expect the layout
+        // of the recipe. A list written as a block, another indentation, no
+        // `framework:` line of its own come out invalid, or unchanged — a
+        // file the application would no longer build with, or a locale said
+        // added that is not.
+        try {
+            $written = Yaml::parse($content)['framework']['enabled_locales'] ?? null;
+        } catch (ParseException) {
+            $written = null;
+        }
+
+        if (! is_array($written) || ! in_array($locale, $written, true)) {
+            throw new \RuntimeException(sprintf(
+                '"%s" could not be added to framework.enabled_locales in %s, which is not laid out as this edit expects. Write it there by hand: %s',
+                $locale,
+                $path,
+                trim($line)
+            ));
         }
 
         file_put_contents($path, $content);
