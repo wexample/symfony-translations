@@ -360,7 +360,10 @@ class Translator implements TranslatorInterface, TranslatorBagInterface, LocaleA
             return;
         }
 
-        @chmod($cacheFile, 0666);
+        // A temporary file is its owner's alone: opened to whom the system's
+        // mask lets, as Symfony's own cache is, and to no one else — the file
+        // is php, included by the next request.
+        @chmod($cacheFile, 0666 & ~umask());
 
         if (function_exists('opcache_invalidate')) {
             opcache_invalidate($cacheFile, true);

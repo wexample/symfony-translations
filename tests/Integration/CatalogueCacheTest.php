@@ -62,6 +62,26 @@ class CatalogueCacheTest extends KernelTestCase
         $this->assertSame('Bonjour', $this->render(debug: false));
     }
 
+    public function testTheCacheIsWritableOnlyByWhomTheSystemLets(): void
+    {
+        $this->render();
+        $cacheFile = self::$kernel->getCacheDir() . '/wexample_translations/catalogues/fr.php';
+
+        // Written again where the system keeps group and others from
+        // writing: the file is php, included by the next request.
+        unlink($cacheFile);
+        $previous = umask(0022);
+
+        try {
+            $this->render();
+        } finally {
+            umask($previous);
+        }
+
+        clearstatcache();
+        $this->assertSame('644', decoct(fileperms($cacheFile) & 0777));
+    }
+
     private function render(bool $debug = true): string
     {
         self::ensureKernelShutdown();
