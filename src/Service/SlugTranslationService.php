@@ -71,6 +71,9 @@ class SlugTranslationService
         ?string $locale = null
     ): string {
         $locale ??= $this->translator->getLocale();
+        // An entity reached through a relation may be a proxy not loaded yet,
+        // whose fields read as null until it is.
+        $this->entityManager->initializeObject($entity);
         $metadata = $this->entityManager->getClassMetadata($entity::class);
         $className = $metadata->getName();
         $attribute = $this->requireSlugAttribute($className);
