@@ -3,7 +3,7 @@
   "description": "A translations service overrides to support translations files includes and multiple domains in Symfony translations",
   "type": "library",
   "license": "MIT",
-  "version": "27.0.0",
+  "version": "28.0.0",
   "keywords": [
     "symfony-ux"
   ],
@@ -28,7 +28,7 @@
     "symfony/translation": ">=6.2",
     "syrtis/php-client": ">=7.0.0",
     "wexample/symfony-helpers": ">=21.0.0",
-    "wexample/php-helpers": ">=8.2.0",
+    "wexample/php-helpers": ">=9.0.0",
     "wexample/php-yaml": ">=4.0.0",
     "wexample/symfony-template": ">=3.0.0",
     "symfony/intl": ">=6.2",
