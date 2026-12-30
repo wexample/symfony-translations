@@ -4,7 +4,7 @@ domains: []
 git:
   publication_strategy: main_push
 global:
-  name: symfony_translations
+  name: symfony-translations
   type: app
   version: 28.0.1
 wex:
